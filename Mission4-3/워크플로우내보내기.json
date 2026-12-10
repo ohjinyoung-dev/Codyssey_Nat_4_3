@@ -1,0 +1,665 @@
+{
+  "name": "사일런트트립_소셜콘텐츠_자동생성",
+  "type": "SHARED",
+  "summary": "",
+  "description": "",
+  "tags": [],
+  "blogUrl": "",
+  "metadata": {
+    "externalId": "0Aa2HGNQgz3BM1lgz9Ilb"
+  },
+  "author": "진영 오",
+  "categories": [],
+  "pieces": [
+    "@activepieces/piece-forms",
+    "@activepieces/piece-google-gemini",
+    "@activepieces/piece-http",
+    "@activepieces/piece-notion"
+  ],
+  "flows": [
+    {
+      "displayName": "사일런트트립_소셜콘텐츠_자동생성",
+      "trigger": {
+        "name": "trigger",
+        "valid": true,
+        "displayName": "Web Form",
+        "nextAction": {
+          "name": "step_1",
+          "skip": false,
+          "type": "CODE",
+          "valid": true,
+          "settings": {
+            "input": {
+              "friendly": "{{trigger['output']['친근한 톤으로 만들기']}}"
+            },
+            "useDeno": true,
+            "sampleData": {},
+            "sourceCode": {
+              "code": "export const code = async (inputs) => {\n  const friendly = inputs.friendly === true || inputs.friendly === 'true';\n  if (friendly) {\n    return { tone_label: '친근한 톤', tone_rule: '친구에게 추천하듯 다정한 말투. 이모지는 2개까지 쓸 수 있다. 문장은 ~해요로 끝맺는다.' };\n  }\n  return { tone_label: '브랜드 톤', tone_rule: '담담한 여행 에세이. 짧고 조용한 문장. 느낌표와 이모지를 쓰지 않는다. 문장은 ~다로 끝맺고, 합니다체는 쓰지 않는다.' };\n}",
+              "packageJson": "{}"
+            },
+            "errorHandlingOptions": {
+              "retryOnFailure": {
+                "value": false
+              },
+              "continueOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "skip": false,
+            "type": "PIECE",
+            "valid": true,
+            "settings": {
+              "input": {
+                "auth": "{{connections['G0Fsb3srI6979ODhusLIa']}}",
+                "model": "gemini-3.5-flash",
+                "prompt": "너는 소도시 여행 추천 서비스 '사일런트 트립'의 콘텐츠 담당자야.\n- 서비스: 대도시 관광지에 지친 사람을 위한, 동네 소리가 들리는 소도시 여행 추천\n- 대상: 유명 관광지는 이미 가 봤고 현지 분위기를 원하는 2~30대\n- 슬로건: 볼륨을 낮추면, 동네가 들린다\n- 실존 가게 이름, 확인되지 않은 지명 정보, 가격, 날짜는 쓰지 않는다\n주제: {{trigger['output']['주제']}}\n말투: {{step_1['output']['tone_rule']}}\n\n인스타그램 게시물 캡션을 써 줘.\n- 사진을 보며 읽는 한 장면처럼 쓴다. 첫 줄은 스크롤을 멈추게 하는 한 문장\n- 캡션 3~5줄\n- 마지막 줄에 해시태그를 정확히 10개. 첫 해시태그는 #사일런트트립\n- 나라나 지역을 정해 버리는 해시태그(예: #국내여행)는 쓰지 않는다\n- 주제에 없는 구체적인 장소, 가게, 음식(예: 등대, 카페, 붕어빵)을 지어내지 않는다\n- 캡션과 해시태그만 출력",
+                "toolType": null,
+                "toolProperties": {}
+              },
+              "pieceName": "@activepieces/piece-google-gemini",
+              "actionName": "generate_content",
+              "sampleData": {},
+              "pieceVersion": "0.5.5",
+              "propertySettings": {
+                "model": {
+                  "type": "MANUAL"
+                },
+                "prompt": {
+                  "type": "MANUAL"
+                },
+                "toolType": {
+                  "type": "MANUAL"
+                },
+                "toolProperties": {
+                  "type": "MANUAL",
+                  "schema": {}
+                }
+              },
+              "errorHandlingOptions": {
+                "retryOnFailure": {
+                  "value": true
+                },
+                "continueOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "skip": false,
+              "type": "PIECE",
+              "valid": true,
+              "settings": {
+                "input": {
+                  "auth": "{{connections['G0Fsb3srI6979ODhusLIa']}}",
+                  "model": "gemini-3.5-flash",
+                  "prompt": "너는 소도시 여행 추천 서비스 '사일런트 트립'의 콘텐츠 담당자야.\n- 서비스: 대도시 관광지에 지친 사람을 위한, 동네 소리가 들리는 소도시 여행 추천\n- 대상: 유명 관광지는 이미 가 봤고 현지 분위기를 원하는 2~30대\n- 슬로건: 볼륨을 낮추면, 동네가 들린다\n- 실존 가게 이름, 확인되지 않은 지명 정보, 가격, 날짜는 쓰지 않는다\n주제: {{trigger['output']['주제']}}\n말투: {{step_1['output']['tone_rule']}}\n\n블로그 글을 써 줘.\n- 가장 자세하게 쓴다. 왜 그곳이 조용한지, 어떻게 보내면 좋은지 이야기하듯\n- 제목 1줄, 소제목 3개, 소제목마다 문단 2개, 문단은 3문장 이내\n- 전체 길이는 공백 포함 900~1,100자. 1,200자를 넘기면 안 된다\n- 주제에 없는 구체적인 장소나 가게(예: 등대, 구멍가게, 카페)를 지어내지 않는다. 어느 소도시에서나 볼 수 있는 풍경으로만 쓴다\n- 권하는 문장도 위 말투의 끝맺음을 따른다\n- 소제목 앞에 '소제목 1:' 같은 이름표를 붙이지 않는다\n- 다 쓴 뒤 맞춤법, 띄어쓰기, 어색한 문장을 한 번 더 점검해 고친 글만 낸다\n- 글만 출력",
+                  "toolType": null,
+                  "toolProperties": {}
+                },
+                "pieceName": "@activepieces/piece-google-gemini",
+                "actionName": "generate_content",
+                "sampleData": {},
+                "pieceVersion": "0.5.5",
+                "propertySettings": {
+                  "model": {
+                    "type": "MANUAL"
+                  },
+                  "prompt": {
+                    "type": "MANUAL"
+                  },
+                  "toolType": {
+                    "type": "MANUAL"
+                  },
+                  "toolProperties": {
+                    "type": "MANUAL",
+                    "schema": {}
+                  }
+                },
+                "errorHandlingOptions": {
+                  "retryOnFailure": {
+                    "value": true
+                  },
+                  "continueOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_4",
+                "skip": false,
+                "type": "PIECE",
+                "valid": true,
+                "settings": {
+                  "input": {
+                    "auth": "{{connections['G0Fsb3srI6979ODhusLIa']}}",
+                    "model": "gemini-3.5-flash",
+                    "prompt": "너는 소도시 여행 추천 서비스 '사일런트 트립'의 콘텐츠 담당자야.\n- 서비스: 대도시 관광지에 지친 사람을 위한, 동네 소리가 들리는 소도시 여행 추천\n- 대상: 유명 관광지는 이미 가 봤고 현지 분위기를 원하는 2~30대\n- 슬로건: 볼륨을 낮추면, 동네가 들린다\n- 실존 가게 이름, 확인되지 않은 지명 정보, 가격, 날짜는 쓰지 않는다\n주제: {{trigger['output']['주제']}}\n말투: {{step_1['output']['tone_rule']}}\n\nX(트위터) 게시글을 써 줘.\n- 한 문장의 핵심과 슬로건 느낌의 마무리\n- 슬로건을 쓸 때는 '볼륨을 낮추면, 동네가 들린다' 원문 그대로 쓴다. 말투에 맞춰 바꾸지 않는다\n- 한글 기준 130자 이내 (X는 한글 1자를 2자로 센다)\n- 해시태그 2개 이내 포함\n- 130자에는 슬로건과 해시태그도 포함한다\n- 주제에 없는 구체적인 장소, 가게, 음식(예: 등대, 카페, 붕어빵)을 지어내지 않는다\n- 글만 출력",
+                    "toolType": null,
+                    "toolProperties": {}
+                  },
+                  "pieceName": "@activepieces/piece-google-gemini",
+                  "actionName": "generate_content",
+                  "sampleData": {},
+                  "pieceVersion": "0.5.5",
+                  "propertySettings": {
+                    "model": {
+                      "type": "MANUAL"
+                    },
+                    "prompt": {
+                      "type": "MANUAL"
+                    },
+                    "toolType": {
+                      "type": "MANUAL"
+                    },
+                    "toolProperties": {
+                      "type": "MANUAL",
+                      "schema": {}
+                    }
+                  },
+                  "errorHandlingOptions": {
+                    "retryOnFailure": {
+                      "value": true
+                    },
+                    "continueOnFailure": {
+                      "value": false
+                    }
+                  }
+                },
+                "nextAction": {
+                  "name": "step_8",
+                  "skip": false,
+                  "type": "PIECE",
+                  "valid": true,
+                  "settings": {
+                    "input": {
+                      "auth": "{{connections['G0Fsb3srI6979ODhusLIa']}}",
+                      "model": "gemini-3.5-flash",
+                      "prompt": "아래 주제로 소셜 미디어 대표 이미지를 만들 영어 프롬프트를 한 줄로 써 줘.\n- 분위기: 해 질 녘, 조용한 소도시, 사실적인 사진\n- 사람은 작게, 뒷모습만, 얼굴 없음\n- 글자, 간판, 로고, 실제 랜드마크 없음\n- 영어 프롬프트 한 줄만 출력\n주제: {{trigger['output']['주제']}}",
+                      "toolType": null,
+                      "toolProperties": {}
+                    },
+                    "pieceName": "@activepieces/piece-google-gemini",
+                    "actionName": "generate_content",
+                    "sampleData": {},
+                    "pieceVersion": "0.5.5",
+                    "propertySettings": {
+                      "model": {
+                        "type": "MANUAL"
+                      },
+                      "prompt": {
+                        "type": "MANUAL"
+                      },
+                      "toolType": {
+                        "type": "MANUAL"
+                      },
+                      "toolProperties": {
+                        "type": "MANUAL",
+                        "schema": {}
+                      }
+                    },
+                    "errorHandlingOptions": {
+                      "retryOnFailure": {
+                        "value": true
+                      },
+                      "continueOnFailure": {
+                        "value": false
+                      }
+                    }
+                  },
+                  "nextAction": {
+                    "name": "step_9",
+                    "skip": false,
+                    "type": "PIECE",
+                    "valid": true,
+                    "settings": {
+                      "input": {
+                        "url": "https://gen.pollinations.ai/v1/images/generations",
+                        "body": {
+                          "data": {
+                            "size": "1024x1024",
+                            "model": "zimage",
+                            "prompt": "{{step_8['output']}}",
+                            "response_format": "url"
+                          }
+                        },
+                        "method": "POST",
+                        "headers": {},
+                        "authType": "BEARER_TOKEN",
+                        "body_type": "json",
+                        "use_proxy": false,
+                        "authFields": {
+                          "token": "<YOUR_POLLINATIONS_KEY>"
+                        },
+                        "failureMode": "continue_none",
+                        "queryParams": {},
+                        "proxy_settings": {},
+                        "followRedirects": false,
+                        "response_is_binary": false
+                      },
+                      "pieceName": "@activepieces/piece-http",
+                      "actionName": "send_request",
+                      "sampleData": {},
+                      "pieceVersion": "0.13.5",
+                      "propertySettings": {
+                        "url": {
+                          "type": "MANUAL"
+                        },
+                        "body": {
+                          "type": "MANUAL",
+                          "schema": {
+                            "data": {
+                              "type": "JSON",
+                              "required": true,
+                              "displayName": "JSON Body"
+                            }
+                          }
+                        },
+                        "method": {
+                          "type": "MANUAL"
+                        },
+                        "headers": {
+                          "type": "MANUAL"
+                        },
+                        "timeout": {
+                          "type": "MANUAL"
+                        },
+                        "authType": {
+                          "type": "MANUAL"
+                        },
+                        "body_type": {
+                          "type": "MANUAL"
+                        },
+                        "use_proxy": {
+                          "type": "MANUAL"
+                        },
+                        "authFields": {
+                          "type": "MANUAL",
+                          "schema": {
+                            "token": {
+                              "type": "SHORT_TEXT",
+                              "required": true,
+                              "description": "Stored in the flow and visible in exports. Prefer HTTP (OAuth2).",
+                              "displayName": "Token"
+                            }
+                          }
+                        },
+                        "failureMode": {
+                          "type": "MANUAL"
+                        },
+                        "queryParams": {
+                          "type": "MANUAL"
+                        },
+                        "proxy_settings": {
+                          "type": "MANUAL"
+                        },
+                        "followRedirects": {
+                          "type": "MANUAL"
+                        },
+                        "response_is_binary": {
+                          "type": "MANUAL"
+                        }
+                      },
+                      "errorHandlingOptions": {
+                        "retryOnFailure": {
+                          "value": false
+                        },
+                        "continueOnFailure": {
+                          "value": false
+                        }
+                      }
+                    },
+                    "nextAction": {
+                      "name": "step_5",
+                      "skip": false,
+                      "type": "PIECE",
+                      "valid": true,
+                      "settings": {
+                        "input": {
+                          "auth": "{{connections['LNFGFejjdnIQakVsTHUIH']}}",
+                          "content": "{{step_2['output']}}",
+                          "database_id": "644ed793-c1b4-83ab-b31e-81514f99320c",
+                          "databaseFields": {
+                            "톤": "{{step_1['output']['tone_label']}}",
+                            "본문": "{{step_2['output']}}",
+                            "이름": "{{trigger['output']['주제']}} · 인스타그램 · {{step_1['output']['tone_label']}}",
+                            "주제": "{{trigger['output']['주제']}}",
+                            "플랫폼": "인스타그램",
+                            "대표 이미지": "{{step_9['output']['body']['data'][0]['url']}}",
+                            "이미지 프롬프트": "{{step_8['output']}}"
+                          }
+                        },
+                        "pieceName": "@activepieces/piece-notion",
+                        "actionName": "create_database_item",
+                        "sampleData": {},
+                        "pieceVersion": "0.8.4",
+                        "propertySettings": {
+                          "톤": {
+                            "type": "DYNAMIC"
+                          },
+                          "content": {
+                            "type": "MANUAL"
+                          },
+                          "database_id": {
+                            "type": "MANUAL"
+                          },
+                          "databaseFields": {
+                            "type": "MANUAL",
+                            "schema": {
+                              "톤": {
+                                "type": "STATIC_DROPDOWN",
+                                "options": {
+                                  "options": [],
+                                  "disabled": false
+                                },
+                                "required": false,
+                                "displayName": "톤"
+                              },
+                              "본문": {
+                                "type": "LONG_TEXT",
+                                "required": false,
+                                "displayName": "본문"
+                              },
+                              "이름": {
+                                "type": "SHORT_TEXT",
+                                "required": false,
+                                "displayName": "이름"
+                              },
+                              "주제": {
+                                "type": "LONG_TEXT",
+                                "required": false,
+                                "displayName": "주제"
+                              },
+                              "플랫폼": {
+                                "type": "STATIC_DROPDOWN",
+                                "options": {
+                                  "options": [],
+                                  "disabled": false
+                                },
+                                "required": false,
+                                "displayName": "플랫폼"
+                              },
+                              "대표 이미지": {
+                                "type": "SHORT_TEXT",
+                                "required": false,
+                                "displayName": "대표 이미지"
+                              },
+                              "이미지 프롬프트": {
+                                "type": "LONG_TEXT",
+                                "required": false,
+                                "displayName": "이미지 프롬프트"
+                              }
+                            }
+                          }
+                        },
+                        "errorHandlingOptions": {
+                          "retryOnFailure": {
+                            "value": false
+                          },
+                          "continueOnFailure": {
+                            "value": false
+                          }
+                        }
+                      },
+                      "nextAction": {
+                        "name": "step_6",
+                        "skip": false,
+                        "type": "PIECE",
+                        "valid": true,
+                        "settings": {
+                          "input": {
+                            "auth": "{{connections['LNFGFejjdnIQakVsTHUIH']}}",
+                            "content": "{{step_3['output']}}",
+                            "database_id": "644ed793-c1b4-83ab-b31e-81514f99320c",
+                            "databaseFields": {
+                              "톤": "{{step_1['output']['tone_label']}}",
+                              "본문": "{{step_3['output']}}",
+                              "이름": "{{trigger['output']['주제']}} · 블로그 · {{step_1['output']['tone_label']}}",
+                              "주제": "{{trigger['output']['주제']}}",
+                              "플랫폼": "블로그",
+                              "대표 이미지": "{{step_9['output']['body']['data'][0]['url']}}",
+                              "이미지 프롬프트": "{{step_8['output']}}"
+                            }
+                          },
+                          "pieceName": "@activepieces/piece-notion",
+                          "actionName": "create_database_item",
+                          "sampleData": {},
+                          "pieceVersion": "0.8.4",
+                          "propertySettings": {
+                            "톤": {
+                              "type": "DYNAMIC"
+                            },
+                            "content": {
+                              "type": "MANUAL"
+                            },
+                            "database_id": {
+                              "type": "MANUAL"
+                            },
+                            "databaseFields": {
+                              "type": "MANUAL",
+                              "schema": {
+                                "톤": {
+                                  "type": "STATIC_DROPDOWN",
+                                  "options": {
+                                    "options": [],
+                                    "disabled": false
+                                  },
+                                  "required": false,
+                                  "displayName": "톤"
+                                },
+                                "본문": {
+                                  "type": "LONG_TEXT",
+                                  "required": false,
+                                  "displayName": "본문"
+                                },
+                                "이름": {
+                                  "type": "SHORT_TEXT",
+                                  "required": false,
+                                  "displayName": "이름"
+                                },
+                                "주제": {
+                                  "type": "LONG_TEXT",
+                                  "required": false,
+                                  "displayName": "주제"
+                                },
+                                "플랫폼": {
+                                  "type": "STATIC_DROPDOWN",
+                                  "options": {
+                                    "options": [],
+                                    "disabled": false
+                                  },
+                                  "required": false,
+                                  "displayName": "플랫폼"
+                                },
+                                "대표 이미지": {
+                                  "type": "SHORT_TEXT",
+                                  "required": false,
+                                  "displayName": "대표 이미지"
+                                },
+                                "이미지 프롬프트": {
+                                  "type": "LONG_TEXT",
+                                  "required": false,
+                                  "displayName": "이미지 프롬프트"
+                                }
+                              }
+                            }
+                          },
+                          "errorHandlingOptions": {
+                            "retryOnFailure": {
+                              "value": false
+                            },
+                            "continueOnFailure": {
+                              "value": false
+                            }
+                          }
+                        },
+                        "nextAction": {
+                          "name": "step_7",
+                          "skip": false,
+                          "type": "PIECE",
+                          "valid": true,
+                          "settings": {
+                            "input": {
+                              "auth": "{{connections['LNFGFejjdnIQakVsTHUIH']}}",
+                              "content": "{{step_4['output']}}",
+                              "database_id": "644ed793-c1b4-83ab-b31e-81514f99320c",
+                              "databaseFields": {
+                                "톤": "{{step_1['output']['tone_label']}}",
+                                "본문": "{{step_4['output']}}",
+                                "이름": "{{trigger['output']['주제']}} · X · {{step_1['output']['tone_label']}}",
+                                "주제": "{{trigger['output']['주제']}}",
+                                "플랫폼": "X",
+                                "대표 이미지": "{{step_9['output']['body']['data'][0]['url']}}",
+                                "이미지 프롬프트": "{{step_8['output']}}"
+                              }
+                            },
+                            "pieceName": "@activepieces/piece-notion",
+                            "actionName": "create_database_item",
+                            "sampleData": {},
+                            "pieceVersion": "0.8.4",
+                            "propertySettings": {
+                              "톤": {
+                                "type": "DYNAMIC"
+                              },
+                              "content": {
+                                "type": "MANUAL"
+                              },
+                              "database_id": {
+                                "type": "MANUAL"
+                              },
+                              "databaseFields": {
+                                "type": "MANUAL",
+                                "schema": {
+                                  "톤": {
+                                    "type": "STATIC_DROPDOWN",
+                                    "options": {
+                                      "options": [],
+                                      "disabled": false
+                                    },
+                                    "required": false,
+                                    "displayName": "톤"
+                                  },
+                                  "본문": {
+                                    "type": "LONG_TEXT",
+                                    "required": false,
+                                    "displayName": "본문"
+                                  },
+                                  "이름": {
+                                    "type": "SHORT_TEXT",
+                                    "required": false,
+                                    "displayName": "이름"
+                                  },
+                                  "주제": {
+                                    "type": "LONG_TEXT",
+                                    "required": false,
+                                    "displayName": "주제"
+                                  },
+                                  "플랫폼": {
+                                    "type": "STATIC_DROPDOWN",
+                                    "options": {
+                                      "options": [],
+                                      "disabled": false
+                                    },
+                                    "required": false,
+                                    "displayName": "플랫폼"
+                                  },
+                                  "대표 이미지": {
+                                    "type": "SHORT_TEXT",
+                                    "required": false,
+                                    "displayName": "대표 이미지"
+                                  },
+                                  "이미지 프롬프트": {
+                                    "type": "LONG_TEXT",
+                                    "required": false,
+                                    "displayName": "이미지 프롬프트"
+                                  }
+                                }
+                              }
+                            },
+                            "errorHandlingOptions": {
+                              "retryOnFailure": {
+                                "value": false
+                              },
+                              "continueOnFailure": {
+                                "value": false
+                              }
+                            }
+                          },
+                          "displayName": "노션 저장 · X",
+                          "lastUpdatedDate": "2026-12-05T06:16:47.634Z"
+                        },
+                        "displayName": "노션 저장 · 블로그",
+                        "lastUpdatedDate": "2026-12-05T06:16:47.634Z"
+                      },
+                      "displayName": "노션 저장 · 인스타그램",
+                      "lastUpdatedDate": "2026-12-05T06:16:47.633Z"
+                    },
+                    "displayName": "대표 이미지 생성 (Pollinations)",
+                    "lastUpdatedDate": "2026-12-05T06:16:47.632Z"
+                  },
+                  "displayName": "이미지 프롬프트 생성",
+                  "lastUpdatedDate": "2026-12-05T08:02:18.057Z"
+                },
+                "displayName": "X 글 생성",
+                "lastUpdatedDate": "2026-12-05T08:02:02.092Z"
+              },
+              "displayName": "블로그 글 생성",
+              "lastUpdatedDate": "2026-12-05T08:02:30.699Z"
+            },
+            "displayName": "인스타그램 글 생성",
+            "lastUpdatedDate": "2026-12-05T08:02:42.810Z"
+          },
+          "displayName": "톤 규칙 만들기",
+          "lastUpdatedDate": "2026-12-05T06:16:47.630Z"
+        },
+        "lastUpdatedDate": "2026-12-05T06:16:47.630Z",
+        "type": "PIECE_TRIGGER",
+        "settings": {
+          "sampleData": {},
+          "propertySettings": {
+            "about": {
+              "type": "MANUAL"
+            },
+            "inputs": {
+              "type": "MANUAL"
+            },
+            "response": {
+              "type": "MANUAL"
+            },
+            "waitForResponse": {
+              "type": "MANUAL"
+            }
+          },
+          "pieceName": "@activepieces/piece-forms",
+          "pieceVersion": "0.5.3",
+          "triggerName": "form_submission",
+          "input": {
+            "inputs": [
+              {
+                "type": "text",
+                "required": true,
+                "description": "여행 테마를 한 줄로 적어 주세요. 예: 겨울, 관광객 말소리 대신 파도 소리가 들리는 항구 마을",
+                "displayName": "주제"
+              },
+              {
+                "type": "toggle",
+                "required": false,
+                "description": "끄면 브랜드 톤(담담한 에세이), 켜면 친근한 톤으로 만듭니다",
+                "displayName": "친근한 톤으로 만들기"
+              }
+            ],
+            "waitForResponse": false
+          }
+        }
+      },
+      "valid": true,
+      "schemaVersion": "28",
+      "notes": []
+    }
+  ],
+  "status": "PUBLISHED"
+}
